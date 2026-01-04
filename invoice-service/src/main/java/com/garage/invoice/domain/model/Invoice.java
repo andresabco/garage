@@ -1,47 +1,72 @@
 package com.garage.invoice.domain.model;
 
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.ToString;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.*;
 
+@Getter
+@ToString
+@EqualsAndHashCode(of = "id")
 public class Invoice {
-    private final UUID id;
-    private final String customerName;
-    private final String vehiclePlate;
-    private final String description;
-    private final BigDecimal amount;
-    private final LocalDateTime createdAt;
 
-    public Invoice(UUID id, String customerName, String vehiclePlate, String description, BigDecimal amount, LocalDateTime createdAt) {
+    private UUID id;
+    private String customerName;
+    private Integer invoiceNumber;
+    private String vehiclePlate;
+    private String description;
+    private LocalDateTime createdAt;
+    private List<InvoiceItem> items = new ArrayList<>();
+
+    protected Invoice() {
+    }
+
+    public Invoice(
+            UUID id,
+            String customerName,
+            Integer invoiceNumber,
+            String vehiclePlate,
+            String description,
+            List<InvoiceItem> items,
+            LocalDateTime createdAt
+    ) {
         this.id = id;
         this.customerName = customerName;
+        this.invoiceNumber = invoiceNumber;
         this.vehiclePlate = vehiclePlate;
         this.description = description;
-        this.amount = amount;
+        this.items = new ArrayList<>(items != null ? items : List.of());
         this.createdAt = createdAt;
     }
 
-    public UUID getId() {
-        return id;
+    public void addItem(InvoiceItem item) {
+        addItems(List.of(item));
     }
 
-    public String getCustomerName() {
-        return customerName;
+    public void addItems(List<InvoiceItem> newItems) {
+        List<InvoiceItem> nonNullItems =
+                newItems.stream()
+                        .filter(Objects::nonNull)
+                        .toList();
+        items.addAll(nonNullItems);
     }
 
-    public String getVehiclePlate() {
-        return vehiclePlate;
+    public void removeItem(InvoiceItem item) {
+        removeItems(List.of(item));
     }
 
-    public String getDescription() {
-        return description;
+    public void removeItems(List<InvoiceItem> itemsToDelete) {
+        items.removeAll(itemsToDelete);
     }
 
-    public BigDecimal getAmount() {
-        return amount;
+    public BigDecimal totalAmount() {
+        return items.stream()
+                .map(InvoiceItem::total)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
+    
 }
